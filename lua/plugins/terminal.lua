@@ -1,8 +1,8 @@
 -- ============================================================================
 -- lua/plugins/terminal.lua
 -- snacks.nvim — модуль terminal.
--- Интегрированный терминал внутри Neovim: плавающий + три именованных
--- сплита (shell / run / watch). Shell у пользователя — fish.
+-- Интегрированный терминал внутри Neovim: именованные окна
+-- (shell / run / watch / opencode). Shell у пользователя — fish.
 --
 -- ВАЖНО про слияние спек: snacks.nvim уже описан в dashboard.lua со своей
 -- функцией config (которая вызывает require("snacks").setup(opts)).
@@ -140,6 +140,27 @@ return {
         desc = "Terminal: floating (toggle)",
       },
 
+      -- term-opencode — плавающее окно с opencode.
+      -- opencode запускается сразу при открытии терминала.
+      {
+        "<leader>To",
+        function()
+          Snacks.terminal.toggle("opencode", {
+            env = term_env("opencode-float"),
+            win = {
+              position = "float",
+              border = "rounded",
+              title = " opencode ",
+              title_pos = "center",
+              width = 0.85,
+              height = 0.8,
+            },
+          })
+        end,
+        mode = { "n", "t" },
+        desc = "Terminal: opencode (float)",
+      },
+
       -- term-run — горизонтальный сплит снизу.
       -- Окно запущенного сервера: go run . Отдельная сессия, чтобы логи
       -- сервера не смешивались с командами из term-shell.
@@ -174,6 +195,23 @@ return {
         end,
         mode = { "n", "t" },
         desc = "Terminal: term-watch (side, air/watch)",
+      },
+
+      -- term-opencode-side — боковой сплит с opencode.
+      -- Заготовка взята у term-watch, но запускается opencode.
+      {
+        "<leader>TO",
+        function()
+          Snacks.terminal.toggle("opencode", {
+            env = term_env("opencode-side"),
+            win = {
+              position = "right",
+              width = 0.28,
+            },
+          })
+        end,
+        mode = { "n", "t" },
+        desc = "Terminal: opencode (side)",
       },
 
       -- term-watch + автозапуск air (hot-reload).

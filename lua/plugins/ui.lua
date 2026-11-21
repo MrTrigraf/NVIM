@@ -43,6 +43,8 @@ return {
         { "<leader>q", group = "quit/session" },
         { "<leader>s", group = "search/replace" },
         { "<leader>T", group = "terminal" },
+        { "<leader>To", desc = "opencode (float)" },
+        { "<leader>TO", desc = "opencode (side)" },
         { "<leader>t", group = "tests" },
         { "<leader>x", group = "diagnostics" },
         { "<leader>r", group = "http" },

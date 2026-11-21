@@ -310,6 +310,8 @@ Below — a digest of the most frequently used keys. For the full layout (~250 b
 |---|---|
 | `<C-/>` | Toggle terminal (shell) |
 | `<Space>Tf` | Floating terminal |
+| `<Space>To` | opencode (floating) |
+| `<Space>TO` | opencode (side) |
 | `<Space>Ta` | term-watch + auto-air |
 | `<Esc><Esc>` | Exit terminal mode |
 

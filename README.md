@@ -311,6 +311,8 @@ nvim
 |---|---|
 | `<C-/>` | Toggle terminal (shell) |
 | `<Space>Tf` | Floating terminal |
+| `<Space>To` | opencode (floating) |
+| `<Space>TO` | opencode (side) |
 | `<Space>Ta` | term-watch + auto-air |
 | `<Esc><Esc>` | Выйти из terminal-режима |
 
