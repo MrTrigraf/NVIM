@@ -77,11 +77,11 @@ return {
           "%.lock$", "lazy%-lock%.json",
         },
 
-        -- Аргументы ripgrep для live_grep: скрытые файлы включены, .git — нет
+        -- Аргументы ripgrep для live_grep: скрытые и gitignored файлы включены, .git — нет
         vimgrep_arguments = {
           "rg", "--color=never", "--no-heading",
           "--with-filename", "--line-number", "--column",
-          "--smart-case", "--hidden", "--glob", "!**/.git/*",
+          "--smart-case", "--hidden", "--no-ignore", "--glob", "!**/.git/*",
         },
 
         -- Клавиши внутри telescope (режим insert — пока окно открыто)
@@ -105,7 +105,7 @@ return {
           hidden = true,   -- показывать скрытые файлы (dotfiles)
           -- fd быстрее find; если fd есть — использовать его
           find_command = vim.fn.executable("fd") == 1
-            and { "fd", "--type", "f", "--hidden", "--exclude", ".git" }
+            and { "fd", "--type", "f", "--hidden", "--no-ignore", "--exclude", ".git" }
             or nil,
         },
         buffers = {

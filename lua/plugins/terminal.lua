@@ -206,7 +206,7 @@ return {
             env = term_env("opencode-side"),
             win = {
               position = "right",
-              width = 0.28,
+              width = 0.32,
             },
           })
         end,
