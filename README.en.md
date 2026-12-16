@@ -126,7 +126,7 @@ A full-featured IDE for Go development. The goal — match GoLand and VS Code in
 
 ### Navigation and UI
 - **Picker**: `telescope.nvim` + `fzf-native` (Rust)
-- **File explorer**: `neo-tree.nvim` v3
+- **File explorer**: `nvim-tree.lua`
 - **Pinned files**: `harpoon.nvim` — jump between key files of a project
 - **Symbol outline**: `aerial.nvim`
 - **Folding**: `nvim-ufo` (treesitter/LSP-aware)
@@ -159,7 +159,7 @@ A full-featured IDE for Go development. The goal — match GoLand and VS Code in
 |---|---|---|
 | **Neovim** | `≥ 0.11` (0.12+ recommended) | Uses `vim.lsp.config()` / `vim.lsp.enable()` (API 0.11+) |
 | **Git** | any recent | Lazy.nvim clones plugins |
-| **Nerd Font** | JetBrainsMono Nerd Font v3+ | Icons in dashboard, neo-tree, lualine |
+| **Nerd Font** | JetBrainsMono Nerd Font v3+ | Icons in dashboard, nvim-tree, lualine |
 | **ripgrep** (`rg`) | any | Telescope live_grep, grug-far |
 | **fd** | any | Telescope find_files |
 | **gcc** + **make** | base-devel | Compiles treesitter parsers and jsregexp |
@@ -263,7 +263,7 @@ Below — a digest of the most frequently used keys. For the full layout (~250 b
 | `<Space>ff` | Find file | `Ctrl+P` |
 | `<Space>fg` | Live grep across the project | `Ctrl+Shift+F` |
 | `<Space>fb` | Switch buffer | `Ctrl+Tab` |
-| `<Space>e` | Toggle neo-tree | `Ctrl+B` |
+| `<Space>e` | Toggle nvim-tree | `Ctrl+B` |
 | `<Space>sr` | Find & replace (grug-far) | `Ctrl+Shift+H` |
 | `<Space>o` | Symbol outline (aerial) | `Ctrl+Shift+O` |
 | `<Space>cf` | Format buffer | `Shift+Alt+F` |
@@ -365,7 +365,7 @@ Below — a digest of the most frequently used keys. For the full layout (~250 b
 │   │   ├── dashboard.lua             snacks.dashboard + notifier
 │   │   ├── editor.lua                indent-blankline + todo-comments + mini.pairs
 │   │   ├── visuals.lua               nvim-colorizer + render-markdown
-│   │   ├── explorer.lua              neo-tree
+│   │   ├── explorer.lua              nvim-tree
 │   │   ├── picker.lua                telescope + fzf-native
 │   │   ├── navigation.lua            aerial + ufo + harpoon + statuscol
 │   │   ├── search-replace.lua        grug-far

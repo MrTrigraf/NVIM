@@ -24,7 +24,7 @@ return {
       -- НЕ менять cwd автоматически при открытии файла в зарегистрированной папке.
       auto_dir = false,
 
-      -- Hooks пустые. Логика переключения (closure буферов, neo-tree refresh) —
+      -- Hooks пустые. Логика переключения (closure буферов, nvim-tree refresh) —
       hooks = {},
 
       -- :WorkspacesList и др. команды — все опции по дефолту.

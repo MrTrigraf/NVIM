@@ -221,7 +221,8 @@ fi
 step "Step 7/7: Install plugins (Lazy) and LSP servers (Mason)"
 
 info "Running Lazy sync — this will download all plugins (~30-60 sec)."
-nvim --headless +"lua require('lazy').sync({ wait = true, show = false })" +qa
+info "Lockfile commits are used so the install matches lazy-lock.json."
+nvim --headless +"lua require('lazy').sync({ wait = true, show = false, lockfile = true })" +qa
 
 info "Running Mason — installing LSP servers, linters, formatters (~1-2 min)."
 nvim --headless "+MasonToolsInstallSync" +qa

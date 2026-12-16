@@ -127,7 +127,7 @@ LSP, debug, тесты, HTTP, PostgreSQL, lazygit, lazydocker — всё под 
 
 ### Навигация и UI
 - **Picker**: `telescope.nvim` + `fzf-native` (Rust)
-- **File explorer**: `neo-tree.nvim` v3
+- **File explorer**: `nvim-tree.lua`
 - **Pinned files**: `harpoon.nvim` — прыжки между ключевыми файлами проекта
 - **Symbol outline**: `aerial.nvim`
 - **Folding**: `nvim-ufo` (treesitter/LSP-aware)
@@ -160,7 +160,7 @@ LSP, debug, тесты, HTTP, PostgreSQL, lazygit, lazydocker — всё под 
 |---|---|---|
 | **Neovim** | `≥ 0.11` (рекомендуется 0.12+) | Используется `vim.lsp.config()` / `vim.lsp.enable()` (API 0.11+) |
 | **Git** | любая свежая | Lazy.nvim клонирует плагины |
-| **Nerd Font** | JetBrainsMono Nerd Font v3+ | Иконки в дашборде, neo-tree, lualine |
+| **Nerd Font** | JetBrainsMono Nerd Font v3+ | Иконки в дашборде, nvim-tree, lualine |
 | **ripgrep** (`rg`) | любая | Telescope live_grep, grug-far |
 | **fd** | любая | Telescope find_files |
 | **gcc** + **make** | base-devel | Сборка treesitter-парсеров и jsregexp |
@@ -264,7 +264,7 @@ nvim
 | `<Space>ff` | Найти файл | `Ctrl+P` |
 | `<Space>fg` | Live grep по проекту | `Ctrl+Shift+F` |
 | `<Space>fb` | Переключить буфер | `Ctrl+Tab` |
-| `<Space>e` | Открыть/закрыть neo-tree | `Ctrl+B` |
+| `<Space>e` | Открыть/закрыть nvim-tree | `Ctrl+B` |
 | `<Space>sr` | Find & replace (grug-far) | `Ctrl+Shift+H` |
 | `<Space>o` | Symbol outline (aerial) | `Ctrl+Shift+O` |
 | `<Space>cf` | Форматировать буфер | `Shift+Alt+F` |
@@ -366,7 +366,7 @@ nvim
 │   │   ├── dashboard.lua             snacks.dashboard + notifier
 │   │   ├── editor.lua                indent-blankline + todo-comments + mini.pairs
 │   │   ├── visuals.lua               nvim-colorizer + render-markdown
-│   │   ├── explorer.lua              neo-tree
+│   │   ├── explorer.lua              nvim-tree
 │   │   ├── picker.lua                telescope + fzf-native
 │   │   ├── navigation.lua            aerial + ufo + harpoon + statuscol
 │   │   ├── search-replace.lua        grug-far

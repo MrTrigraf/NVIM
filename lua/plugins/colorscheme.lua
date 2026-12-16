@@ -20,7 +20,7 @@ return {
         indent_blankline  = true,
         lazy              = true,
         mini              = true,
-        neo_tree          = true,
+        nvim_tree         = true,
         snacks            = true,
         telescope         = true,
         which_key         = true,
@@ -93,28 +93,28 @@ return {
           RenderMarkdownH5                          = { fg = palette.crystalBlue, bold = true },
           RenderMarkdownH6                          = { fg = theme.ui.fg_dim,     bold = true },
 
-          -- Neo-tree: кастомные цвета папок (из палитры, без жёстких hex)
-          NeoTreeDirectoryIcon                      = { fg = palette.boatYellow2 },
-          NeoTreeDirectoryName                      = { fg = theme.ui.fg },
-          NeoTreeRootName                           = { fg = palette.oniViolet, bold = true },
-          NeoTreeExpander                           = { fg = palette.crystalBlue },
-          NeoTreeIndentMarker                       = { fg = palette.oniViolet },
-          NeoTreeFloatBorder                        = { bg = theme.ui.bg_dim, fg = theme.syn.fun },
-          NeoTreeFloatTitle                         = { bg = theme.ui.bg_dim, fg = theme.syn.special1, bold = true },
-          -- Neo-tree: прозрачный фон сайдбара, чтобы не дрался с прозрачностью редактора.
-          -- kanagawa-paper.plugins.neo_tree = true задаёт сайдбару плотный bg, поэтому
-          -- мы тут перебиваем его на none.
-          NeoTreeNormal                             = { bg = "none" },
-          NeoTreeNormalNC                           = { bg = "none" },
-          NeoTreeEndOfBuffer                        = { bg = "none" },
-          --NeoTreeWinSeparator = { bg = "none", fg = theme.ui.bg_p1 },
-          -- Neo-tree source_selector (вкладки File/Bufs/Git над деревом).
-          -- Делаем плашку прозрачной, активной даём акцентный цвет, неактивным —
-          -- приглушённый, чтобы было читаемо но не перетягивало внимание.
-          NeoTreeTabActive                          = { bg = "none", fg = theme.syn.fun, bold = true },
-          NeoTreeTabInactive                        = { bg = "none", fg = theme.ui.fg_dim },
-          NeoTreeTabSeparatorActive                 = { bg = "none", fg = theme.syn.fun },
-          NeoTreeTabSeparatorInactive               = { bg = "none", fg = theme.ui.bg_p1 },
+          -- nvim-tree: прозрачный фон сайдбара, чтобы не дрался с прозрачностью редактора.
+          NvimTreeNormal                            = { bg = "none" },
+          NvimTreeNormalNC                          = { bg = "none" },
+          NvimTreeEndOfBuffer                       = { bg = "none" },
+          NvimTreeFolderIcon                        = { fg = palette.boatYellow2 },
+          NvimTreeOpenedFolderIcon                  = { fg = palette.boatYellow2 },
+          NvimTreeClosedFolderIcon                  = { fg = palette.boatYellow2 },
+          NvimTreeFolderName                        = { fg = theme.ui.fg },
+          NvimTreeRootFolder                        = { fg = palette.oniViolet, bold = true },
+          NvimTreeFolderArrowClosed                 = { fg = palette.crystalBlue },
+          NvimTreeFolderArrowOpen                   = { fg = palette.crystalBlue },
+          NvimTreeIndentMarker                      = { fg = palette.oniViolet },
+
+          -- nvim-tree: цвета дополнительных значков.
+          NvimTreeModifiedIcon                      = { fg = "#DCA561" },
+          NvimTreeGitDeletedIcon                    = { fg = "#C4746E" },
+          NvimTreeGitDirtyIcon                      = { fg = "#DCA561" },
+          NvimTreeGitIgnoredIcon                    = { fg = "#727169" },
+          NvimTreeGitMergeIcon                      = { fg = "#C4746E" },
+          NvimTreeGitNewIcon                        = { fg = "#B6927B" },
+          NvimTreeGitRenamedIcon                    = { fg = "#7FB4CA" },
+          NvimTreeGitStagedIcon                     = { fg = "#699469" },
 
           -- Aerial (outline)
           AerialLine                                = { bg = theme.ui.bg_p1 },
@@ -131,7 +131,7 @@ return {
           LazyButtonActive                          = { bg = theme.syn.fun, fg = theme.ui.bg_dim, bold = true },
           LazyH1                                    = { bg = theme.syn.fun, fg = theme.ui.bg_dim, bold = true },
 
-          -- Which-key (полная прозрачность + стиль как Telescope/Neo-tree)
+          -- Which-key (полная прозрачность + стиль как Telescope/nvim-tree)
           WhichKey                                  = { fg = theme.syn.fun },
           WhichKeyGroup                             = { fg = theme.syn.special1 },
           WhichKeyDesc                              = { fg = theme.ui.fg },

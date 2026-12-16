@@ -199,10 +199,10 @@ autocmd("FileType", {
 })
 
 -- ──────────────────────────────────────────────────────────────────────
--- Авто-открытие/обновление neo-tree при смене корня проекта
+-- Авто-открытие/обновление nvim-tree при смене корня проекта
 -- ──────────────────────────────────────────────────────────────────────
 vim.api.nvim_create_autocmd("BufReadPost", {
-  group = vim.api.nvim_create_augroup("auto_open_neotree", { clear = true }),
+  group = vim.api.nvim_create_augroup("auto_open_nvim_tree", { clear = true }),
   callback = function(args)
     local buftype = vim.bo[args.buf].buftype
     if buftype ~= "" then return end
@@ -227,18 +227,14 @@ vim.api.nvim_create_autocmd("BufReadPost", {
     vim.schedule(function()
       vim.cmd("tcd " .. vim.fn.fnameescape(root))
 
-      local manager = require("neo-tree.sources.manager")
-      pcall(manager.close_all)
+      local api = require("nvim-tree.api")
 
-      require("neo-tree.command").execute({
-        action   = "show",
-        source   = "filesystem",
-        position = "left",
-        dir      = root,
-        reveal   = false,
-      })
-
-      vim.cmd("wincmd p")
+      if api.tree.is_visible() then
+        api.tree.change_root(root)
+      else
+        api.tree.open({ path = root })
+        vim.cmd("wincmd p")
+      end
     end)
   end,
 })

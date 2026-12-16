@@ -16,7 +16,7 @@ local function close_buffers_outside(cwd)
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
       local ft = vim.bo[buf].filetype
-      if ft ~= "neo-tree" and ft ~= "snacks_dashboard" and vim.bo[buf].buftype ~= "nofile" then
+      if ft ~= "NvimTree" and ft ~= "snacks_dashboard" and vim.bo[buf].buftype ~= "nofile" then
         local name = vim.api.nvim_buf_get_name(buf)
         local abs = vim.fn.fnamemodify(name, ":p")
         if not vim.startswith(abs, keep) then
@@ -31,7 +31,7 @@ local function close_buffers_outside(cwd)
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
       local ft = vim.bo[buf].filetype
-      if ft ~= "neo-tree" and ft ~= "snacks_dashboard" then
+      if ft ~= "NvimTree" and ft ~= "snacks_dashboard" then
         local name = vim.api.nvim_buf_get_name(buf)
         local abs = vim.fn.fnamemodify(name, ":p")
         if vim.startswith(abs, keep) or vim.bo[buf].buftype == "nofile" then
@@ -58,7 +58,7 @@ local function close_buffers_outside(cwd)
     for _, win in ipairs(win_ids) do
       local replacement = valid_keepers[1] or fallback_buf
       local win_buf = vim.api.nvim_win_get_buf(win)
-      if vim.bo[win_buf].filetype ~= "neo-tree" then
+      if vim.bo[win_buf].filetype ~= "NvimTree" then
         pcall(vim.api.nvim_win_set_buf, win, replacement)
       end
     end
@@ -97,14 +97,14 @@ local function sync_workspace_mru(cwd)
   helpers.enforce_limit(20)
 end
 
-local function reopen_neo_tree_here()
+local function reopen_nvim_tree_here()
   pcall(function()
-    require("neo-tree.command").execute({
-      action = "show",
-      source = "filesystem",
-      position = "left",
-      dir = vim.fn.getcwd(),
-    })
+    local api = require("nvim-tree.api")
+    if api.tree.is_visible() then
+      api.tree.change_root(vim.fn.getcwd())
+    else
+      api.tree.open({ path = vim.fn.getcwd() })
+    end
   end)
 end
 
@@ -144,7 +144,7 @@ vim.api.nvim_create_autocmd("DirChanged", {
       sync_workspace_mru(cwd)
 
       vim.schedule(function()
-        reopen_neo_tree_here()
+        reopen_nvim_tree_here()
       end)
     end, debug.traceback)
 

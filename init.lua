@@ -10,6 +10,10 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+-- nvim-tree: netrw нужно отключить до загрузки плагинов.
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+
 -- Глобальные опции редактора (vim.opt.*). Подключаются ДО плагинов,
 -- чтобы плагины при инициализации видели уже выставленный termguicolors,
 -- background и т.п.

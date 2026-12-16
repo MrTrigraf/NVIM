@@ -37,7 +37,7 @@ return {
         -- В этих окнах своя статус-колонка не нужна — у них собственные
         -- виджеты слева от текста (дерево/иерархия).
         ft_ignore = {
-          "neo-tree",
+          "NvimTree",
           "aerial",
           "dapui_scopes",
           "dapui_breakpoints",

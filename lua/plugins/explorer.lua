@@ -1,492 +1,246 @@
 -- ────────────────────────────────────────────────────────────────────
 -- lua/plugins/explorer.lua
--- Neo-tree — дерево файлов в левом сплите.
--- В VS Code аналог: панель Explorer.
+-- nvim-tree — файловое дерево в левом сплите.
 -- ────────────────────────────────────────────────────────────────────
-local function name_to_highlight(name, ext)
-  local by_name = {
-    ["Makefile"]            = "NeoTreeFileNameMakefile",
-    ["makefile"]            = "NeoTreeFileNameMakefile",
-    ["GNUmakefile"]         = "NeoTreeFileNameMakefile",
-    ["Dockerfile"]          = "NeoTreeFileNameDocker",
-    ["dockerfile"]          = "NeoTreeFileNameDocker",
-    ["docker-compose.yml"]  = "NeoTreeFileNameDocker",
-    ["docker-compose.yaml"] = "NeoTreeFileNameDocker",
-    ["go.mod"]              = "NeoTreeFileNameDim",
-    ["go.sum"]              = "NeoTreeFileNameDim",
-    [".gitignore"]          = "NeoTreeFileNameDim",
-    [".gitattributes"]      = "NeoTreeFileNameDim",
-    [".env"]                = "NeoTreeFileNameDim",
-    [".editorconfig"]       = "NeoTreeFileNameDim",
-  }
-  if by_name[name] then return by_name[name] end
-
-  local by_ext = {
-    go    = "NeoTreeFileNameGo",
-    lua   = "NeoTreeFileNameLua",
-    yml   = "NeoTreeFileNameYaml",
-    yaml  = "NeoTreeFileNameYaml",
-    json  = "NeoTreeFileNameJson",
-    toml  = "NeoTreeFileNameToml",
-    sh    = "NeoTreeFileNameShell",
-    bash  = "NeoTreeFileNameShell",
-    fish  = "NeoTreeFileNameShell",
-    zsh   = "NeoTreeFileNameShell",
-  }
-  return by_ext[ext]
-end
 
 return {
-  { "MunifTanjim/nui.nvim", lazy = true },
-
   {
-    "nvim-neo-tree/neo-tree.nvim",
-    branch = "v3.x",
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-      "nvim-mini/mini.icons",
-      "MunifTanjim/nui.nvim",
-    },
-
-    cmd = "Neotree",
-
-    deactivate = function()
-      vim.cmd("Neotree close")
-    end,
-
-    init = function()
-      vim.api.nvim_create_autocmd("BufEnter", {
-        group = vim.api.nvim_create_augroup("Neotree_start_directory", { clear = true }),
-        once = true,
-        callback = function()
-          if package.loaded["neo-tree"] then return end
-          local stats = vim.uv.fs_stat(vim.fn.argv(0))
-          if stats and stats.type == "directory" then
-            require("neo-tree")
-          end
-        end,
-      })
-    end,
+    "nvim-tree/nvim-tree.lua",
+    lazy = false,
 
     keys = {
       {
         "<leader>e",
         function()
-          require("neo-tree.command").execute({ toggle = true, dir = vim.uv.cwd() })
+          require("nvim-tree.api").tree.toggle({ path = vim.uv.cwd() })
         end,
-        desc = "Explorer (neo-tree)",
+        desc = "Explorer (nvim-tree)",
       },
       {
         "<leader>E",
         function()
-          require("neo-tree.command").execute({ toggle = true, dir = vim.fn.expand("%:p:h") })
+          local dir = vim.fn.expand("%:p:h")
+          if dir == "" then
+            dir = vim.uv.cwd()
+          end
+          require("nvim-tree.api").tree.toggle({ path = dir })
         end,
         desc = "Explorer (current file dir)",
       },
     },
 
-    opts = {
-      sources = { "filesystem", "buffers", "git_status" },
-      close_if_last_window = true,
-      open_files_do_not_replace_types = {
-        "terminal", "Trouble", "trouble", "qf",
-      },
+    config = function()
+      local api = require("nvim-tree.api")
+      local tree_theme = require("util.nvim_tree_theme")
+      tree_theme.setup_highlights()
 
-      source_selector = {
-        winbar         = true,
-        statusline     = false,
-        sources        = {
-          { source = "filesystem", display_name = " File" },
-          { source = "buffers",    display_name = "󰈙 Bufs" },
-          { source = "git_status", display_name = " Git"  },
+      local function on_attach(bufnr)
+        local function opts(desc)
+          return {
+            desc = "nvim-tree: " .. desc,
+            buffer = bufnr,
+            noremap = true,
+            silent = true,
+            nowait = true,
+          }
+        end
+
+        -- Базовые маппинги nvim-tree: оставляем полезные дефолты
+        -- (<C-k>, g?, - , <BS>, R, поиск и т.п.).
+        api.map.on_attach.default(bufnr)
+
+        -- Навигация: сохраняем привычные клавиши.
+        vim.keymap.set("n", "l", api.node.open.edit, opts("Open"))
+        vim.keymap.set("n", "h", api.node.navigate.parent_close, opts("Close directory"))
+        vim.keymap.set("n", "<CR>", api.node.open.edit, opts("Open"))
+        vim.keymap.set("n", "v", api.node.open.vertical, opts("Open: Vertical Split"))
+        vim.keymap.set("n", "s", api.node.open.horizontal, opts("Open: Horizontal Split"))
+        vim.keymap.set("n", "P", api.node.open.preview, opts("Preview"))
+        vim.keymap.set("n", "H", api.filter.dotfiles.toggle, opts("Toggle hidden"))
+        vim.keymap.set("n", "<", api.tree.change_root_to_parent, opts("Up"))
+        vim.keymap.set("n", ".", api.tree.change_root_to_node, opts("Set root"))
+
+        -- Файловые операции.
+        vim.keymap.set("n", "a", api.fs.create, opts("Create file or directory"))
+        vim.keymap.set("n", "A", api.fs.create, opts("Create directory (end with /)"))
+        vim.keymap.set("n", "d", api.fs.remove, opts("Delete"))
+        vim.keymap.set("n", "r", api.fs.rename, opts("Rename"))
+        vim.keymap.set("n", "c", api.fs.copy.node, opts("Copy"))
+        vim.keymap.set("n", "y", api.fs.copy.node, opts("Copy to clipboard"))
+        vim.keymap.set("n", "x", api.fs.cut, opts("Cut"))
+        vim.keymap.set("n", "p", api.fs.paste, opts("Paste"))
+        vim.keymap.set("n", "m", api.fs.move, opts("Move"))
+        vim.keymap.set("n", "Y", api.fs.copy.absolute_path, opts("Copy absolute path"))
+        vim.keymap.set("n", "O", api.node.run.system, opts("Open with system app"))
+
+        vim.keymap.set("n", "R", api.tree.reload, opts("Refresh"))
+        vim.keymap.set("n", "q", api.tree.close, opts("Close"))
+        vim.keymap.set("n", "<Esc>", api.tree.close, opts("Close"))
+      end
+
+      require("nvim-tree").setup({
+        on_attach = on_attach,
+
+        hijack_cursor = true,
+        disable_netrw = true,
+        hijack_netrw = true,
+        hijack_directories = { enable = true, auto_open = true },
+        update_focused_file = { enable = false },
+        sync_root_with_cwd = false,
+
+        view = {
+          width = 28,
+          side = "left",
+          signcolumn = "no",
+          cursorline = false,
         },
-        content_layout = "center",
-        tabs_layout    = "equal",
-        separator      = { left = "▏", right = "▕" },
-      },
 
-      default_component_configs = {
-        indent = {
-          indent_size        = 2,
-          padding            = 1,
-          with_markers       = true,
-          highlight          = "NeoTreeIndentMarker",
-          with_expanders     = true,
-          expander_collapsed = "",
-          expander_expanded  = "",
-          expander_highlight = "NeoTreeExpander",
-        },
-        -- Иконки + кастомный provider для папок (цвета в стиле kanagawa-paper)
-        icon = {
-          highlight = "NeoTreeFileIcon",
+        renderer = {
+          full_name = true,
+          indent_width = 2,
+          root_folder_label = ":~",
+          indent_markers = { enable = true },
+          decorators = {
+            "Git",
+            "Open",
+            "Hidden",
+            "Modified",
+            "Bookmark",
+            "Diagnostics",
+            "Copied",
+            tree_theme.Decorator,
+            "Cut",
+          },
 
-          provider = function(icon, node, state)
-            -- Цвета папок подобраны из палитры kanagawa-paper (dragon-вариант),
-            -- чтобы гармонировать с тёмным фоном темы.
-            local folder_icons = {
-              -- Точки входа и оркестрация
-              cmd                = { 0xf120,  "NeoTreeFolderCmd"    },  -- springBlue
-              main               = { 0xf135,  "NeoTreeFolderMain"   },  -- dragonYellow
-              bin                = { 0xf471,  "NeoTreeFolderBin"    },  -- dragonAqua
-
-              -- Конфигурация
-              config             = { 0xe615,  "NeoTreeFolderConfig" },  -- dragonAqua
-              configs            = { 0xe615,  "NeoTreeFolderConfig" },
-              settings           = { 0xe615,  "NeoTreeFolderConfig" },
-              env                = { 0xf462,  "NeoTreeFolderEnv"    },  -- dragonAqua
-
-              -- Исходный код
-              src                = { 0xf121,  "NeoTreeFolderSrc"    },  -- crystalBlue
-              lib                = { 0xf121,  "NeoTreeFolderSrc"    },
-              internal           = { 0xf07b,  "NeoTreeFolderInternal" },  -- crystalBlue
-
-              -- Пакеты и сборка
-              pkg                = { 0xf487,  "NeoTreeFolderPkg"    },  -- dragonGreen
-              dist               = { 0xf471,  "NeoTreeFolderPkg"    },
-              build              = { 0xf471,  "NeoTreeFolderPkg"    },
-
-              -- Ядро / важное
-              core               = { 0xf2db,  "NeoTreeFolderCore"   },  -- dragonRed
-
-              -- Архитектурные слои
-              usecase            = { 0xf085,  "NeoTreeFolderUsecase" },  -- dragonYellow
-              usecases           = { 0xf085,  "NeoTreeFolderUsecase" },
-              service            = { 0xf013,  "NeoTreeFolderService" },  -- dragonAqua
-              services           = { 0xf013,  "NeoTreeFolderService" },
-              repository         = { 0xf1c0,  "NeoTreeFolderRepo"   },  -- dragonYellow
-              repositories       = { 0xf1c0,  "NeoTreeFolderRepo"   },
-              infrastructure     = { 0xf233,  "NeoTreeFolderInfra"  },  -- dragonYellow
-
-              -- HTTP / API
-              api                = { 0xf462,  "NeoTreeFolderApi"    },  -- springBlue
-              client             = { 0xf109,  "NeoTreeFolderApi"    },
-              server             = { 0xf233,  "NeoTreeFolderApi"    },
-              router             = { 0xf126,  "NeoTreeFolderRouter" },  -- dragonViolet
-              routes             = { 0xf126,  "NeoTreeFolderRouter" },
-              http               = { 0xf07b,  "NeoTreeFolderHttp"   },  -- springBlue
-              grpc               = { 0xf07b,  "NeoTreeFolderHttp"   },
-
-              -- Данные
-              db                 = { 0xf1c0,  "NeoTreeFolderDb"     },  -- crystalBlue
-              database           = { 0xf1c0,  "NeoTreeFolderDb"     },
-              migrations         = { 0xf021,  "NeoTreeFolderMigration" },  -- crystalBlue
-              migration          = { 0xf021,  "NeoTreeFolderMigration" },
-
-              -- Тесты
-              tests              = { 0xf188,  "NeoTreeFolderTest"    },  -- autumnYellow
-              test               = { 0xf188,  "NeoTreeFolderTest"    },
-              __tests__          = { 0xf188,  "NeoTreeFolderTest"    },
-              mocks              = { 0xf12e,  "NeoTreeFolderMock"    },  -- dragonViolet
-              mock               = { 0xf12e,  "NeoTreeFolderMock"    },
-              fixtures           = { 0xf12e,  "NeoTreeFolderFixture" },  -- dragonViolet
-              e2e                = { 0xf188,  "NeoTreeFolderE2e"     },  -- dragonRed
-
-              -- Утилиты
-              utils              = { 0xf0ad,  "NeoTreeFolderUtils"   },  -- boatYellow2
-              util               = { 0xf0ad,  "NeoTreeFolderUtils"   },
-              helpers            = { 0xf0ad,  "NeoTreeFolderUtils"   },
-              helper             = { 0xf0ad,  "NeoTreeFolderUtils"   },
-              common             = { 0xf0ad,  "NeoTreeFolderUtils"   },
-              shared             = { 0xf0ad,  "NeoTreeFolderUtils"   },
-              tools              = { 0xf0ad,  "NeoTreeFolderUtils"   },
-
-              -- Стили / ассеты
-              styles             = { 0xe749,  "NeoTreeFolderStyles"  },  -- sakuraPink
-              css                = { 0xe749,  "NeoTreeFolderStyles"  },
-              assets             = { 0xf03e,  "NeoTreeFolderAssets"  },  -- dragonViolet
-              images             = { 0xf03e,  "NeoTreeFolderAssets"  },
-              img                = { 0xf03e,  "NeoTreeFolderAssets"  },
-              icons              = { 0xf03e,  "NeoTreeFolderAssets"  },
-              fonts              = { 0xf031,  "NeoTreeFolderAssets"  },
-              static             = { 0xf6ff,  "NeoTreeFolderStatic"  },  -- dragonYellow
-              scripts            = { 0xf121,  "NeoTreeFolderScripts" },  -- dragonYellow
-
-              -- DevOps
-              docker             = { 0xf308,  "NeoTreeFolderDocker"  },  -- dragonBlue
-              ["docker-compose"] = { 0xf308,  "NeoTreeFolderDocker"  },
-              k8s                = { 0xf10b,  "NeoTreeFolderK8s"     },  -- springBlue
-              kubernetes         = { 0xf10b,  "NeoTreeFolderK8s"     },
-              terraform          = { 0xe69d,  "NeoTreeFolderTerraform" },  -- dragonViolet
-              ansible            = { 0xf434,  "NeoTreeFolderAnsible" },  -- dragonRed
-
-              -- Системные
-              [".git"]         = { 0xe5fb, "NeoTreeFolderGit"     },  -- dragonOrange
-              [".github"]      = { 0xe5fd, "NeoTreeFolderGitHub"  },  -- dragonViolet
-              [".gitlab"]      = { 0xf296, "NeoTreeFolderGitLab"  },  -- dragonOrange
-              [".vscode"]      = { 0xe70c, "NeoTreeFolderVscode"  },  -- springBlue
-              [".idea"]        = { 0xe7b5, "NeoTreeFolderIdea"    },  -- dragonRed
-              ["node_modules"] = { 0xe5fa, "NeoTreeFolderNodeModules" },  -- dragonRed
-              vendor           = { 0xe5fa, "NeoTreeFolderVendor"  },  -- dragonOrange
-              target           = { 0xf471, "NeoTreeFolderTarget"  },  -- dragonRed
-            }
-
-            if node.type == "directory" then
-              local custom = folder_icons[node.name:lower()]
-              if custom then
-                icon.text      = vim.fn.nr2char(custom[1])
-                icon.highlight = custom[2]
-              else
-                -- Для папок без кастомной иконки оставляем стандартную иконку и цвет, заданный темой
-                icon.highlight = "NeoTreeDirectoryIcon"
-              end
-            elseif node.type == "file" then
-              local ok, devicons = pcall(require, "nvim-web-devicons")
-              if ok then
-                local devicon, devhl = devicons.get_icon(node.name, node.ext, { default = true })
-                if devicon then
-                  icon.text      = devicon
-                  icon.highlight = devhl
-                end
-              end
-            end
-          end,
+          icons = {
+            web_devicons = {
+              file = { enable = true, color = true },
+              folder = { enable = false, color = true },
+            },
+            show = {
+              file = true,
+              folder = true,
+              folder_arrow = true,
+              git = true,
+              modified = true,
+              hidden = false,
+              diagnostics = true,
+              bookmarks = true,
+            },
+            git_placement = "right_align",
+            modified_placement = "right_align",
+            diagnostics_placement = "right_align",
+            glyphs = {
+              folder = {
+                arrow_closed = vim.fn.nr2char(0xf0142),
+                arrow_open = vim.fn.nr2char(0xf0140),
+                default = vim.fn.nr2char(0xe5ff),
+                open = vim.fn.nr2char(0xe5fe),
+                empty = vim.fn.nr2char(0xe5fd),
+                empty_open = vim.fn.nr2char(0xe5fe),
+              },
+              git = {
+                staged = "✓",
+                unstaged = "~",
+                unmerged = "",
+                renamed = "➜",
+                untracked = "★",
+                deleted = "✖",
+                ignored = "◌",
+              },
+            },
+          },
         },
 
         modified = {
-          symbol    = "●",
-          highlight = "NeoTreeModified",
+          enable = true,
+          show_on_dirs = true,
+          show_on_open_dirs = false,
         },
-        name = {
-          trailing_slash        = false,
-          use_git_status_colors = false,
-        },
-        git_status = {
-          symbols = {},
-        },
-      },
 
-      -- Без container строки не обрезаются по ширине окна: полный текст
-      -- остаётся в буфере, а длинные имена можно прокрутить по горизонтали.
-      -- Статусы стоят перед именем, чтобы не уезжать за правый край.
-      renderers = {
-        directory = {
-          { "indent" },
-          { "icon" },
-          { "git_status", hide_when_expanded = true },
-          { "diagnostics", errors_only = true, hide_when_expanded = true },
-          { "name" },
-          { "clipboard" },
+        diagnostics = {
+          enable = true,
+          show_on_dirs = true,
+          show_on_open_dirs = false,
         },
-        file = {
-          { "indent" },
-          { "icon" },
-          { "git_status" },
-          { "modified" },
-          { "diagnostics" },
-          { "name" },
-          { "clipboard" },
-          { "bufnr" },
-        },
-      },
 
-      window = {
-        position = "left",
-        width    = 28,
-        mappings = {
-          ["l"]     = "open",
-          ["h"]     = "close_node",
-          ["<cr>"]  = "open",
-          ["v"]     = "open_vsplit",
-          ["s"]     = "open_split",
-          ["P"]     = { "toggle_preview", config = { use_float = true } },
-          ["a"]     = { "add", config = { show_path = "relative" } },
-          ["A"]     = "add_directory",
-          ["d"]     = "delete",
-          ["r"]     = "rename",
-          ["c"]     = "copy",
-          ["m"]     = "move",
-          ["y"]     = "copy_to_clipboard",
-          ["x"]     = "cut_to_clipboard",
-          ["p"]     = "paste_from_clipboard",
-          ["Y"] = {
-            function(state)
-              vim.fn.setreg("+", state.tree:get_node():get_id(), "c")
-            end,
-            desc = "Copy path to clipboard",
-          },
-          ["O"] = {
-            function(state)
-              vim.fn.jobstart({ "xdg-open", state.tree:get_node().path }, { detach = true })
-            end,
-            desc = "Open with system application",
-          },
-          ["R"]     = "refresh",
-          ["q"]     = "close_window",
-          ["<esc>"] = "close_window",
+        git = {
+          enable = true,
+          show_on_dirs = true,
+          show_on_open_dirs = false,
         },
-      },
 
-      filesystem = {
-        bind_to_cwd            = false,
-        follow_current_file    = { enabled = false },
-        use_libuv_file_watcher = true,
-        filtered_items = {
-          visible         = false,
-          hide_dotfiles   = false,
-          hide_gitignored = false,
-          hide_by_name    = { ".git", "node_modules" },
-        },
-        window = {
-          mappings = {
-            ["H"] = "toggle_hidden",
-            ["<"] = "navigate_up",
-            ["."] = "set_root",
+        filters = {
+          dotfiles = false,
+          git_ignored = false,
+          custom = {
+            "^\\.git$",
+            "^node_modules$",
           },
         },
 
-        -- КЛЮЧЕВОЙ БЛОК: переопределяем компонент имени файла
-        components = {
-          name = function(config, node, state)
-            -- Стандартный компонент (со всеми настройками из default_component_configs)
-            local component = require("neo-tree.sources.common.components").name(config, node, state)
-            -- Если это обычный файл (не корень), подменяем highlight
-            if node.type == "file" and node:get_depth() > 1 then
-              local custom_hl = name_to_highlight(node.name, node.ext)
-              if custom_hl then
-                component.highlight = custom_hl
-              end
+        actions = {
+          use_system_clipboard = true,
+          open_file = { quit_on_open = false },
+        },
+      })
+
+      local pending_first_node = false
+
+      api.events.subscribe(api.events.Event.TreeOpen, function()
+        pending_first_node = true
+      end)
+
+      local function hide_empty_unnamed_buffers()
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+          if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
+            local name = vim.api.nvim_buf_get_name(buf)
+            if name == "" and vim.bo[buf].filetype == "" and vim.bo[buf].buftype == "" and not vim.bo[buf].modified then
+              vim.bo[buf].buflisted = false
             end
-            return component
-          end,
-        },
-      },
-    },
-
-    config = function(_, opts)
-      vim.g.loaded_netrw       = 1
-      vim.g.loaded_netrwPlugin = 1
-
-      -- Unicode-символы через nr2char (оставлено как было)
-      opts.default_component_configs.icon.folder_closed        = vim.fn.nr2char(0xe5ff)
-      opts.default_component_configs.icon.folder_open          = vim.fn.nr2char(0xe5fe)
-      opts.default_component_configs.icon.folder_empty         = vim.fn.nr2char(0xe5fd)
-      opts.default_component_configs.icon.default              = vim.fn.nr2char(0xf15b)
-      opts.default_component_configs.indent.expander_collapsed = vim.fn.nr2char(0xf0142)
-      opts.default_component_configs.indent.expander_expanded  = vim.fn.nr2char(0xf0140)
-
-      opts.default_component_configs.git_status.symbols.added     = "+"
-      opts.default_component_configs.git_status.symbols.modified  = "~"
-      opts.default_component_configs.git_status.symbols.deleted   = "✖"
-      opts.default_component_configs.git_status.symbols.renamed   = "➜"
-      opts.default_component_configs.git_status.symbols.untracked = "★"
-      opts.default_component_configs.git_status.symbols.ignored   = "◌"
-      opts.default_component_configs.git_status.symbols.unstaged  = "✗"
-      opts.default_component_configs.git_status.symbols.staged    = "✓"
-      opts.default_component_configs.git_status.symbols.conflict  = ""
-
-      -- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      -- Определяем цвета для кастомных иконок папок, используя палитру
-      -- kanagawa-paper (dragon-вариант). Эти группы будут использоваться
-      -- в icon.provider.
-      -- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      local folder_colors = {
-        ["NeoTreeFolderCmd"]        = "#7FB4CA", -- springBlue
-        ["NeoTreeFolderMain"]       = "#C4B28A", -- dragonYellow
-        ["NeoTreeFolderBin"]        = "#8EA49E", -- dragonAqua
-        ["NeoTreeFolderConfig"]     = "#8EA49E", -- dragonAqua
-        ["NeoTreeFolderEnv"]        = "#8EA49E",
-        ["NeoTreeFolderSrc"]        = "#7E9CD8", -- crystalBlue
-        ["NeoTreeFolderInternal"]   = "#7E9CD8",
-        ["NeoTreeFolderPkg"]        = "#699469", -- dragonGreen
-        ["NeoTreeFolderCore"]       = "#C4746E", -- dragonRed
-        ["NeoTreeFolderUsecase"]    = "#C4B28A", -- dragonYellow
-        ["NeoTreeFolderService"]    = "#8EA49E",
-        ["NeoTreeFolderRepo"]       = "#C4B28A",
-        ["NeoTreeFolderInfra"]      = "#C4B28A",
-        ["NeoTreeFolderApi"]        = "#7FB4CA",
-        ["NeoTreeFolderRouter"]     = "#8992A7", -- dragonViolet
-        ["NeoTreeFolderHttp"]       = "#7FB4CA",
-        ["NeoTreeFolderDb"]         = "#7E9CD8",
-        ["NeoTreeFolderMigration"]  = "#7E9CD8",
-        ["NeoTreeFolderTest"]       = "#DCA561", -- autumnYellow
-        ["NeoTreeFolderMock"]       = "#8992A7",
-        ["NeoTreeFolderFixture"]    = "#8992A7",
-        ["NeoTreeFolderE2e"]        = "#C4746E",
-        ["NeoTreeFolderUtils"]      = "#C0A36E", -- boatYellow2
-        ["NeoTreeFolderStyles"]     = "#D27E99", -- sakuraPink
-        ["NeoTreeFolderAssets"]     = "#8992A7",
-        ["NeoTreeFolderStatic"]     = "#C4B28A",
-        ["NeoTreeFolderScripts"]    = "#C4B28A",
-        ["NeoTreeFolderDocker"]     = "#658594", -- dragonBlue
-        ["NeoTreeFolderK8s"]        = "#7FB4CA",
-        ["NeoTreeFolderTerraform"]  = "#8992A7",
-        ["NeoTreeFolderAnsible"]    = "#C4746E",
-        ["NeoTreeFolderGit"]        = "#B6927B", -- dragonOrange
-        ["NeoTreeFolderGitHub"]     = "#8992A7",
-        ["NeoTreeFolderGitLab"]     = "#B6927B",
-        ["NeoTreeFolderVscode"]     = "#7FB4CA",
-        ["NeoTreeFolderIdea"]       = "#C4746E",
-        ["NeoTreeFolderNodeModules"]= "#C4746E",
-        ["NeoTreeFolderVendor"]     = "#B6927B",
-        ["NeoTreeFolderTarget"]     = "#C4746E",
-      }
-
-      for group, color in pairs(folder_colors) do
-        vim.api.nvim_set_hl(0, group, { fg = color, default = true })
+          end
+        end
       end
 
-      -- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      -- Цвета имён файлов по расширению. Hex'ы взяты из той же палитры
-      -- kanagawa-paper, что и folder_colors. Меняй здесь — это и есть
-      -- место, где живёт цветовая «политика файлов».
-      -- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      local file_colors = {
-        ["NeoTreeFileNameGo"]       = "#7FB4CA", -- crystalBlue   (.go)
-        ["NeoTreeFileNameLua"]      = "#8992A7", -- dragonViolet  (.lua)
-        ["NeoTreeFileNameYaml"]     = "#C4B28A", -- dragonYellow  (.yml/.yaml)
-        ["NeoTreeFileNameJson"]     = "#C0A36E", -- boatYellow2   (.json)
-        ["NeoTreeFileNameToml"]     = "#DCA561", -- autumnYellow  (.toml)
-        ["NeoTreeFileNameShell"]    = "#699469", -- dragonGreen   (.sh/.bash/.fish/.zsh)
-        ["NeoTreeFileNameDocker"]   = "#658594", -- dragonBlue    (Dockerfile, docker-compose)
-        ["NeoTreeFileNameMakefile"] = "#B6927B", -- dragonOrange  (Makefile)
-        ["NeoTreeFileNameDim"]      = "#727169", -- fujiGray      (go.mod, .gitignore, .env)
-      }
-
-      for group, color in pairs(file_colors) do
-        vim.api.nvim_set_hl(0, group, { fg = color, default = true })
-      end
-
-      -- Цвета иконок git-статуса (свои группы, чтобы тема не перебивала)
-      local git_status_colors = {
-        GitStatusAdded     = "#699469", -- dragonGreen
-        GitStatusModified  = "#DCA561", -- autumnYellow
-        GitStatusDeleted   = "#C4746E", -- dragonRed
-        GitStatusRenamed   = "#7FB4CA", -- springBlue
-        GitStatusUntracked = "#B6927B", -- dragonOrange
-        GitStatusIgnored   = "#727169", -- fujiGray
-        GitStatusUnstaged  = "#C4746E", -- dragonRed
-        GitStatusStaged    = "#699469", -- dragonGreen
-        GitStatusConflict  = "#C4746E", -- dragonRed
-      }
-
-      for group, color in pairs(git_status_colors) do
-        vim.api.nvim_set_hl(0, group, { fg = color, default = true })
-      end
-
-      require("neo-tree").setup(opts)
+      api.events.subscribe(api.events.Event.TreeRendered, function(payload)
+        if pending_first_node then
+          pending_first_node = false
+          hide_empty_unnamed_buffers()
+          local win = payload and payload.winnr
+          if win and vim.api.nvim_win_is_valid(win) then
+            local buf = vim.api.nvim_win_get_buf(win)
+            if vim.api.nvim_buf_line_count(buf) >= 2 then
+              vim.api.nvim_win_call(win, function()
+                vim.api.nvim_win_set_cursor(win, { 2, 0 })
+                local line = vim.api.nvim_buf_get_lines(buf, 1, 2, false)[1]
+                local node = api.tree.get_node_under_cursor()
+                if line and node then
+                  local col = vim.fn.stridx(line, node.name)
+                  if col >= 0 then
+                    vim.api.nvim_win_set_cursor(win, { 2, col })
+                  end
+                end
+              end)
+            end
+          end
+        end
+      end)
 
       vim.api.nvim_create_autocmd("TermClose", {
         pattern = "*lazygit",
         callback = function()
-          if package.loaded["neo-tree.sources.git_status"] then
-            require("neo-tree.sources.git_status").refresh()
-          end
-        end,
-      })
-
-      vim.api.nvim_create_autocmd("FileType", {
-        pattern = "neo-tree",
-        callback = function()
-          vim.opt_local.cursorline   = false
+          pcall(function()
+            require("nvim-tree.api").tree.reload()
+          end)
         end,
       })
 
       vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
-        pattern = "neo-tree*",
+        pattern = "NvimTree*",
         callback = function(args)
           local buf = args.buf or vim.api.nvim_get_current_buf()
-          if vim.bo[buf].filetype == "neo-tree" or vim.bo[buf].filetype == "neo-tree-popup" then
-            -- statuscolumn не трогаем: neo-tree уже в ft_ignore у statuscol.
+          if vim.bo[buf].filetype == "NvimTree" then
+            vim.bo[buf].buflisted = false
             vim.wo.foldcolumn = "0"
           end
         end,
@@ -494,5 +248,3 @@ return {
     end,
   },
 }
-
-
