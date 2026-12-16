@@ -2,7 +2,12 @@
 -- lua/plugins/colorscheme.lua
 -- kanagawa-paper.nvim — приглушённый форк kanagawa с встроенной поддержкой
 -- большинства популярных плагинов через систему groups/plugins/.
+--
+-- Палитра приходит из Velora: `velora/themes/current/nvim.lua`.
+-- Плагин остаётся движком и генератором semantic-групп, цвета — из темы.
 -- ============================================================================
+
+local velora = require("util.velora_theme")
 
 return {
   {
@@ -13,6 +18,12 @@ return {
 
     opts = {
       auto_plugins = false,
+
+      -- Палитра активной темы Velora. Отсутствующие ключи плагин берёт
+      -- из своих значений по умолчанию.
+      colors = {
+        palette = velora.palette(),
+      },
 
       plugins = {
         aerial            = true,
@@ -107,14 +118,23 @@ return {
           NvimTreeIndentMarker                      = { fg = palette.oniViolet },
 
           -- nvim-tree: цвета дополнительных значков.
-          NvimTreeModifiedIcon                      = { fg = "#DCA561" },
-          NvimTreeGitDeletedIcon                    = { fg = "#C4746E" },
-          NvimTreeGitDirtyIcon                      = { fg = "#DCA561" },
-          NvimTreeGitIgnoredIcon                    = { fg = "#727169" },
-          NvimTreeGitMergeIcon                      = { fg = "#C4746E" },
-          NvimTreeGitNewIcon                        = { fg = "#B6927B" },
-          NvimTreeGitRenamedIcon                    = { fg = "#7FB4CA" },
-          NvimTreeGitStagedIcon                     = { fg = "#699469" },
+          NvimTreeModifiedIcon                      = { fg = palette.autumnYellow },
+          NvimTreeGitDeletedIcon                    = { fg = palette.dragonRed },
+          NvimTreeGitDirtyIcon                      = { fg = palette.autumnYellow },
+          NvimTreeGitIgnoredIcon                    = { fg = palette.fujiGray },
+          NvimTreeGitMergeIcon                      = { fg = palette.dragonRed },
+          NvimTreeGitNewIcon                        = { fg = palette.dragonOrange },
+          NvimTreeGitRenamedIcon                    = { fg = palette.springBlue },
+          NvimTreeGitStagedIcon                     = { fg = palette.dragonGreen },
+
+          -- Свёрнутые строки и колонка сворачивания.
+          FoldColumn                                = { fg = palette.dragonGray3, bg = "none" },
+          Folded                                    = { fg = palette.dragonGray3, bg = "none" },
+
+          -- Дашборд snacks: путь, заголовок и название проекта.
+          MyDashboardPath                           = { fg = palette.fujiGray, italic = true },
+          MyDashboardProjectsHeader                 = { fg = palette.dragonGray2 },
+          MyDashboardProjectName                    = { fg = palette.dragonYellow, bold = true },
 
           -- Aerial (outline)
           AerialLine                                = { bg = theme.ui.bg_p1 },
@@ -233,6 +253,14 @@ return {
     config = function(_, opts)
       require("kanagawa-paper").setup(opts)
       vim.cmd.colorscheme("kanagawa-paper")
+
+      -- Смена темы Velora применяется на лету: палитра перечитывается,
+      -- группы пересобираются без перезапуска nvim.
+      velora.subscribe(function()
+        opts.colors.palette = velora.palette()
+        require("kanagawa-paper").setup(opts)
+        vim.cmd.colorscheme("kanagawa-paper")
+      end)
     end,
   },
 }

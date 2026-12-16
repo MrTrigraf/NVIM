@@ -136,70 +136,85 @@ local folder_icons = {
   target           = { 0xf471, "NvimTreeFolderTarget"  },  -- dragonRed
 }
 
-local folder_colors = {
-  ["NvimTreeFolderCmd"]        = "#7FB4CA", -- springBlue
-  ["NvimTreeFolderMain"]       = "#C4B28A", -- dragonYellow
-  ["NvimTreeFolderBin"]        = "#8EA49E", -- dragonAqua
-  ["NvimTreeFolderConfig"]     = "#8EA49E", -- dragonAqua
-  ["NvimTreeFolderEnv"]        = "#8EA49E",
-  ["NvimTreeFolderSrc"]        = "#7E9CD8", -- crystalBlue
-  ["NvimTreeFolderInternal"]   = "#7E9CD8",
-  ["NvimTreeFolderPkg"]        = "#699469", -- dragonGreen
-  ["NvimTreeFolderCore"]       = "#C4746E", -- dragonRed
-  ["NvimTreeFolderUsecase"]    = "#C4B28A", -- dragonYellow
-  ["NvimTreeFolderService"]    = "#8EA49E",
-  ["NvimTreeFolderRepo"]       = "#C4B28A",
-  ["NvimTreeFolderInfra"]      = "#C4B28A",
-  ["NvimTreeFolderApi"]        = "#7FB4CA",
-  ["NvimTreeFolderRouter"]     = "#8992A7", -- dragonViolet
-  ["NvimTreeFolderHttp"]       = "#7FB4CA",
-  ["NvimTreeFolderDb"]         = "#7E9CD8",
-  ["NvimTreeFolderMigration"]  = "#7E9CD8",
-  ["NvimTreeFolderTest"]       = "#DCA561", -- autumnYellow
-  ["NvimTreeFolderMock"]       = "#8992A7",
-  ["NvimTreeFolderFixture"]    = "#8992A7",
-  ["NvimTreeFolderE2e"]        = "#C4746E",
-  ["NvimTreeFolderUtils"]      = "#C0A36E", -- boatYellow2
-  ["NvimTreeFolderStyles"]     = "#D27E99", -- sakuraPink
-  ["NvimTreeFolderAssets"]     = "#8992A7",
-  ["NvimTreeFolderStatic"]     = "#C4B28A",
-  ["NvimTreeFolderScripts"]    = "#C4B28A",
-  ["NvimTreeFolderDocker"]     = "#658594", -- dragonBlue
-  ["NvimTreeFolderK8s"]        = "#7FB4CA",
-  ["NvimTreeFolderTerraform"]  = "#8992A7",
-  ["NvimTreeFolderAnsible"]    = "#C4746E",
-  ["NvimTreeFolderGit"]        = "#B6927B", -- dragonOrange
-  ["NvimTreeFolderGitHub"]     = "#8992A7",
-  ["NvimTreeFolderGitLab"]     = "#B6927B",
-  ["NvimTreeFolderVscode"]     = "#7FB4CA",
-  ["NvimTreeFolderIdea"]       = "#C4746E",
-  ["NvimTreeFolderNodeModules"]= "#C4746E",
-  ["NvimTreeFolderVendor"]     = "#B6927B",
-  ["NvimTreeFolderTarget"]     = "#C4746E",
+-- Цвета задаются именами ключей палитры Velora.
+-- Ключи описаны в `velora/themes/<тема>/nvim.lua`.
+local folder_color_keys = {
+  ["NvimTreeFolderCmd"]        = "springBlue",
+  ["NvimTreeFolderMain"]       = "dragonYellow",
+  ["NvimTreeFolderBin"]        = "dragonAqua",
+  ["NvimTreeFolderConfig"]     = "dragonAqua",
+  ["NvimTreeFolderEnv"]        = "dragonAqua",
+  ["NvimTreeFolderSrc"]        = "crystalBlue",
+  ["NvimTreeFolderInternal"]   = "crystalBlue",
+  ["NvimTreeFolderPkg"]        = "dragonGreen",
+  ["NvimTreeFolderCore"]       = "dragonRed",
+  ["NvimTreeFolderUsecase"]    = "dragonYellow",
+  ["NvimTreeFolderService"]    = "dragonAqua",
+  ["NvimTreeFolderRepo"]       = "dragonYellow",
+  ["NvimTreeFolderInfra"]      = "dragonYellow",
+  ["NvimTreeFolderApi"]        = "springBlue",
+  ["NvimTreeFolderRouter"]     = "dragonViolet",
+  ["NvimTreeFolderHttp"]       = "springBlue",
+  ["NvimTreeFolderDb"]         = "crystalBlue",
+  ["NvimTreeFolderMigration"]  = "crystalBlue",
+  ["NvimTreeFolderTest"]       = "autumnYellow",
+  ["NvimTreeFolderMock"]       = "dragonViolet",
+  ["NvimTreeFolderFixture"]    = "dragonViolet",
+  ["NvimTreeFolderE2e"]        = "dragonRed",
+  ["NvimTreeFolderUtils"]      = "boatYellow2",
+  ["NvimTreeFolderStyles"]     = "sakuraPink",
+  ["NvimTreeFolderAssets"]     = "dragonViolet",
+  ["NvimTreeFolderStatic"]     = "dragonYellow",
+  ["NvimTreeFolderScripts"]    = "dragonYellow",
+  ["NvimTreeFolderDocker"]     = "dragonBlue",
+  ["NvimTreeFolderK8s"]        = "springBlue",
+  ["NvimTreeFolderTerraform"]  = "dragonViolet",
+  ["NvimTreeFolderAnsible"]    = "dragonRed",
+  ["NvimTreeFolderGit"]        = "dragonOrange",
+  ["NvimTreeFolderGitHub"]     = "dragonViolet",
+  ["NvimTreeFolderGitLab"]     = "dragonOrange",
+  ["NvimTreeFolderVscode"]     = "springBlue",
+  ["NvimTreeFolderIdea"]       = "dragonRed",
+  ["NvimTreeFolderNodeModules"]= "dragonRed",
+  ["NvimTreeFolderVendor"]     = "dragonOrange",
+  ["NvimTreeFolderTarget"]     = "dragonRed",
 }
 
-local file_colors = {
-  ["NvimTreeFileNameGo"]       = "#7FB4CA", -- crystalBlue   (.go)
-  ["NvimTreeFileNameLua"]      = "#8992A7", -- dragonViolet  (.lua)
-  ["NvimTreeFileNameYaml"]     = "#C4B28A", -- dragonYellow  (.yml/.yaml)
-  ["NvimTreeFileNameJson"]     = "#C0A36E", -- boatYellow2   (.json)
-  ["NvimTreeFileNameToml"]     = "#DCA561", -- autumnYellow  (.toml)
-  ["NvimTreeFileNameShell"]    = "#699469", -- dragonGreen   (.sh/.bash/.fish/.zsh)
-  ["NvimTreeFileNameDocker"]   = "#658594", -- dragonBlue    (Dockerfile, docker-compose)
-  ["NvimTreeFileNameMakefile"] = "#B6927B", -- dragonOrange  (Makefile)
-  ["NvimTreeFileNameDim"]      = "#727169", -- fujiGray      (go.mod, .gitignore, .env)
+local file_color_keys = {
+  ["NvimTreeFileNameGo"]       = "springBlue",   -- (.go)
+  ["NvimTreeFileNameLua"]      = "dragonViolet", -- (.lua)
+  ["NvimTreeFileNameYaml"]     = "dragonYellow", -- (.yml/.yaml)
+  ["NvimTreeFileNameJson"]     = "boatYellow2",  -- (.json)
+  ["NvimTreeFileNameToml"]     = "autumnYellow", -- (.toml)
+  ["NvimTreeFileNameShell"]    = "dragonGreen",  -- (.sh/.bash/.fish/.zsh)
+  ["NvimTreeFileNameDocker"]   = "dragonBlue",   -- (Dockerfile, docker-compose)
+  ["NvimTreeFileNameMakefile"] = "dragonOrange", -- (Makefile)
+  ["NvimTreeFileNameDim"]      = "fujiGray",     -- (go.mod, .gitignore, .env)
 }
+
+local function apply_highlights()
+  local palette = require("util.velora_theme").palette()
+
+  for group, key in pairs(folder_color_keys) do
+    vim.api.nvim_set_hl(0, group, { fg = palette[key] })
+  end
+
+  for group, key in pairs(file_color_keys) do
+    vim.api.nvim_set_hl(0, group, { fg = palette[key] })
+  end
+end
 
 local M = {}
 
 function M.setup_highlights()
-  for group, color in pairs(folder_colors) do
-    vim.api.nvim_set_hl(0, group, { fg = color, default = true })
-  end
+  apply_highlights()
 
-  for group, color in pairs(file_colors) do
-    vim.api.nvim_set_hl(0, group, { fg = color, default = true })
-  end
+  -- Повторное применение после смены цветовой схемы в рантайме.
+  local group = vim.api.nvim_create_augroup("VeloraNvimTreeTheme", { clear = true })
+  vim.api.nvim_create_autocmd("ColorScheme", {
+    group = group,
+    callback = apply_highlights,
+  })
 end
 
 local ThemeDecorator = api.Decorator:extend()

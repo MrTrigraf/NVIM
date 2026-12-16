@@ -226,6 +226,16 @@ return {
         end
       end)
 
+      vim.api.nvim_create_autocmd("BufWritePost", {
+        callback = function()
+          vim.schedule(function()
+            pcall(function()
+              require("nvim-tree.api").git.reload()
+            end)
+          end)
+        end,
+      })
+
       vim.api.nvim_create_autocmd("TermClose", {
         pattern = "*lazygit",
         callback = function()

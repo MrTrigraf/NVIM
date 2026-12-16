@@ -79,8 +79,8 @@ return {
     dependencies = { "nvim-mini/mini.icons" },
     opts = {
       options = {
-        -- Тема задаётся в config, чтобы использовать встроенные цвета kanagawa-paper.
-        -- Здесь можно оставить заглушку.
+        -- Тема строится из текущих highlight-групп и следует палитре Velora.
+        theme = "auto",
         globalstatus = true,
         icons_enabled = true,
         component_separators = { left = "│", right = "│" },
@@ -165,13 +165,5 @@ return {
         lualine_z = { "location" },
       },
     },
-    config = function(_, opts)
-      -- Устанавливаем тему lualine в зависимости от background, используя
-      -- встроенные темы kanagawa-paper (ink для dark, canvas для light).
-      local theme_name = vim.o.background == "light" and "kanagawa-paper-canvas" or "kanagawa-paper-ink"
-      local ok, theme = pcall(require, "lualine.themes." .. theme_name)
-      opts.options.theme = ok and theme or "auto"
-      require("lualine").setup(opts)
-    end,
   },
 }

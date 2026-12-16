@@ -187,16 +187,8 @@ return {
         foldclose = "\u{f0da}",
       })
 
-      local fold_fg = "#7A8382"
-      vim.api.nvim_set_hl(0, "FoldColumn", { fg = fold_fg, bg = "NONE" })
-      vim.api.nvim_set_hl(0, "Folded", { fg = fold_fg, bg = "NONE" })
-
-      vim.api.nvim_create_autocmd("ColorScheme", {
-        callback = function()
-          vim.api.nvim_set_hl(0, "FoldColumn", { fg = fold_fg, bg = "NONE" })
-          vim.api.nvim_set_hl(0, "Folded", { fg = fold_fg, bg = "NONE" })
-        end,
-      })
+      -- Цвета FoldColumn и Folded задаются в overrides colorscheme.lua
+      -- из палитры Velora. Отдельный autocmd больше не нужен.
     end,
     opts = {
       provider_selector = function(_, _, _)

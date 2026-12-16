@@ -181,9 +181,7 @@ return {
     },
 
     config = function(_, opts)
-      vim.api.nvim_set_hl(0, "MyDashboardPath", { fg = "#727169", italic = true })
-      vim.api.nvim_set_hl(0, "MyDashboardProjectsHeader", { fg = "#9C9CAB" })
-      vim.api.nvim_set_hl(0, "MyDashboardProjectName", { fg = "#c4b28a", bold = true })
+      -- Цвета MyDashboard* задаются в overrides colorscheme.lua из палитры Velora.
       require("snacks").setup(opts)
 
       -- snacks не проверяет окно дашборда в WinResized -> "Invalid window id".
