@@ -79,8 +79,12 @@ return {
     dependencies = { "nvim-mini/mini.icons" },
     opts = {
       options = {
-        -- Тема строится из текущих highlight-групп и следует палитре Velora.
-        theme = "auto",
+        -- Тема строится из палитры Velora. Функция вызывается lualine
+        -- заново на каждое событие ColorScheme, поэтому смена темы
+        -- Velora сразу меняет и полосу.
+        theme = function()
+          return require("util.lualine_theme").build(require("util.velora_theme").palette())
+        end,
         globalstatus = true,
         icons_enabled = true,
         component_separators = { left = "│", right = "│" },
