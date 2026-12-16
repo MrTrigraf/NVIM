@@ -255,6 +255,30 @@ return {
         },
       },
 
+      -- Без container строки не обрезаются по ширине окна: полный текст
+      -- остаётся в буфере, а длинные имена можно прокрутить по горизонтали.
+      -- Статусы стоят перед именем, чтобы не уезжать за правый край.
+      renderers = {
+        directory = {
+          { "indent" },
+          { "icon" },
+          { "git_status", hide_when_expanded = true },
+          { "diagnostics", errors_only = true, hide_when_expanded = true },
+          { "name" },
+          { "clipboard" },
+        },
+        file = {
+          { "indent" },
+          { "icon" },
+          { "git_status" },
+          { "modified" },
+          { "diagnostics" },
+          { "name" },
+          { "clipboard" },
+          { "bufnr" },
+        },
+      },
+
       window = {
         position = "left",
         width    = 28,
